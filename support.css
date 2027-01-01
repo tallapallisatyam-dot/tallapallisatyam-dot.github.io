@@ -277,6 +277,9 @@
   color: var(--accent);
 }
 
+.auth-gate[hidden] { display: none !important; }
+#adminProtectedContent[hidden] { display: none !important; }
+
 /* Admin Auth Gate & Live Session Bar */
 .auth-gate {
   max-width: 470px;
