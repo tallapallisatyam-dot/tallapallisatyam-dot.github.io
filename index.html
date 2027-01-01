@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satyam Tallapalli — Web Designer, Mobile Developer &amp; Video Editor</title>
+  <meta name="description" content="Graphics-intensive portfolio of Satyam Tallapalli — creative web design, mobile app development, and cinematic video editing for YouTube and short-form content." />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:title" content="Satyam Tallapalli — Web, Mobile &amp; Video Creator" />
+  <meta property="og:description" content="Interactive web design, fluid mobile apps, and high-retention YouTube &amp; short-form video editing." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#06070b" />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314f1d9'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%2306070b'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='url(%23g)'/%3E%3C/svg%3E" />
+
+  <!-- Editorial + Kinetic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- Real-time interactive aurora & magnetic particle canvas -->
+  <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle cinema film grain overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Custom Magnetic Cursor (desktop pointer only) -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true">
+    <span class="cursor-label" id="cursorLabel"></span>
+  </div>
+
+  <!-- Scroll Progress Hairline -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Floating Glass Header -->
+  <header class="site-header" id="top">
+    <div class="header-pill">
+      <a href="#top" class="brand" aria-label="Satyam Tallapalli home">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span>SATYAM<span class="accent-text">.</span></span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="#video">Video Editing</a>
+        <a href="#capabilities">Craft</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#contact" class="btn btn-glow btn-sm nav-cta" data-cursor="TALK">Start Project</a>
+        <button class="icon-btn mobile-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg class="icon-menu" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="8" x2="20" y2="8"></line>
+            <line x1="4" y1="16" x2="20" y2="16"></line>
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu" hidden>
+      <nav aria-label="Mobile navigation">
+        <a href="#work">Selected Work</a>
+        <a href="#video">Video Editing</a>
+        <a href="#capabilities">Craft &amp; Disciplines</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- =====================================================
+         HERO — Editorial Display + Bespoke 3D Glass Sculpture
+         ===================================================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-row">
+            <span class="pulse-badge">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              AVAILABLE FOR 2027
+            </span>
+            <span class="mono coord-tag">WEB · MOBILE · VIDEO</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="line"><span>Crafting</span></span>
+            <span class="line"><span class="serif-italic gradient-shimmer">visual worlds</span></span>
+            <span class="line"><span>that move &amp; ship.</span></span>
+          </h1>
+
+          <p class="hero-lead">
+            I’m <strong>Satyam Tallapalli</strong> — a creative web designer, mobile app developer, and video editor crafting <strong>interactive websites</strong>, <strong>native mobile apps</strong>, and <strong>high-retention YouTube &amp; short-form edits</strong>.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#work" class="btn btn-glow magnetic" data-cursor="EXPLORE">
+              Explore Showcase
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#video" class="btn btn-glass magnetic" data-cursor="WATCH">Video Editing Reel</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-chip">
+              <span class="metric-val">24+</span>
+              <span class="metric-lbl">Web &amp; Mobile Builds</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-val">60fps</span>
+              <span class="metric-lbl">Motion &amp; Video Craft</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-val">4.9★</span>
+              <span class="metric-lbl">Client &amp; Creator Avg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Parallax Sculpture Stage -->
+        <div class="hero-stage" id="heroStage">
+          <div class="stage-aura" aria-hidden="true"></div>
+
+          <!-- Rotating SVG Orbital Rings -->
+          <svg class="orbital-ring ring-outer" viewBox="0 0 520 520" aria-hidden="true">
+            <defs>
+              <linearGradient id="orbGrad1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.85" />
+                <stop offset="50%" stop-color="var(--accent-2)" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <circle cx="260" cy="260" r="245" fill="none" stroke="url(#orbGrad1)" stroke-width="1.2" stroke-dasharray="14 10" />
+            <circle cx="260" cy="15" r="5" fill="var(--accent)" />
+          </svg>
+
+          <svg class="orbital-ring ring-inner" viewBox="0 0 520 520" aria-hidden="true">
+            <ellipse cx="260" cy="260" rx="220" ry="120" fill="none" stroke="var(--accent-2)" stroke-opacity="0.4" stroke-width="1" transform="rotate(-24 260 260)" />
+            <ellipse cx="260" cy="260" rx="220" ry="120" fill="none" stroke="var(--accent)" stroke-opacity="0.32" stroke-width="1" transform="rotate(32 260 260)" />
+          </svg>
+
+          <div class="sculpture-card tilt-card" data-tilt-max="14" data-cursor="DRAG">
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <img src="assets/hero-sculpture.jpg" alt="Iridescent floating 3D liquid-glass sculpture" class="sculpture-img" />
+            <div class="sculpture-overlay">
+              <span class="mono">SATYAM // 2027</span>
+              <span class="mono">WEB · MOBILE · VIDEO</span>
+            </div>
+          </div>
+
+          <!-- Floating Glass Badges -->
+          <div class="float-badge badge-top" data-parallax="-0.06">
+            <span class="badge-dot"></span>
+            <div>
+              <strong>Web &amp; Mobile Apps</strong>
+              <small class="mono">React · Kotlin · Flutter</small>
+            </div>
+          </div>
+
+          <div class="float-badge badge-bottom" data-parallax="0.07">
+            <span class="badge-icon">▶</span>
+            <div>
+              <strong>YouTube &amp; Shorts</strong>
+              <small class="mono">Motion · Color · Sound</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-cue mono" aria-hidden="true">
+        <span>SCROLL TO EXPLORE</span>
+        <span class="scroll-line"></span>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         KINETIC DUAL MARQUEE
+         ===================================================== -->
+    <section class="marquee-band" aria-hidden="true">
+      <div class="marquee-row">
+        <div class="marquee-track">
+          <span>WEB DESIGN</span><i>✦</i>
+          <span>MOBILE APPS</span><i>✦</i>
+          <span>YOUTUBE EDITING</span><i>✦</i>
+          <span>REELS &amp; SHORTS</span><i>✦</i>
+          <span>MOTION GRAPHICS</span><i>✦</i>
+          <span>WEB DESIGN</span><i>✦</i>
+          <span>MOBILE APPS</span><i>✦</i>
+          <span>YOUTUBE EDITING</span><i>✦</i>
+          <span>REELS &amp; SHORTS</span><i>✦</i>
+          <span>MOTION GRAPHICS</span><i>✦</i>
+        </div>
+      </div>
+      <div class="marquee-row marquee-reverse">
+        <div class="marquee-track outline-text">
+          <span>REACT &amp; NEXT.JS</span><i>◇</i>
+          <span>JETPACK COMPOSE</span><i>◇</i>
+          <span>PREMIERE PRO</span><i>◇</i>
+          <span>AFTER EFFECTS</span><i>◇</i>
+          <span>DAVINCI RESOLVE</span><i>◇</i>
+          <span>REACT &amp; NEXT.JS</span><i>◇</i>
+          <span>JETPACK COMPOSE</span><i>◇</i>
+          <span>PREMIERE PRO</span><i>◇</i>
+          <span>AFTER EFFECTS</span><i>◇</i>
+          <span>DAVINCI RESOLVE</span><i>◇</i>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         01 · SELECTED WORK — Asymmetric Bento Showcase Gallery
+         ===================================================== -->
+    <section class="section" id="work">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">// 01 · SELECTED WORK</p>
+            <h2>Visual <span class="serif-italic">case studies</span> across every screen</h2>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Filter projects">
+            <button class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true">All <span>08</span></button>
+            <button class="filter-pill" data-filter="web" role="tab" aria-selected="false">Web <span>02</span></button>
+            <button class="filter-pill" data-filter="mobile" role="tab" aria-selected="false">Mobile <span>02</span></button>
+            <button class="filter-pill" data-filter="cross" role="tab" aria-selected="false">Suite <span>02</span></button>
+            <button class="filter-pill" data-filter="video" role="tab" aria-selected="false">Video <span>02</span></button>
+          </div>
+        </div>
+
+        <div class="bento-grid" id="projectsGrid" aria-live="polite">
+          <!-- Populated dynamically by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         02 · VIDEO EDITING — YouTube Long-Form & Short-Form
+         ===================================================== -->
+    <section class="section" id="video">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">// 02 · VIDEO EDITING &amp; MOTION</p>
+            <h2>High-retention edits for <span class="serif-italic gradient-shimmer">YouTube &amp; Shorts</span></h2>
+          </div>
+          <p class="section-sub">
+            From cinematic long-form storytelling to thumb-stopping vertical Reels and YouTube Shorts — paced for watch time, sound-designed for impact, and graded for a signature look.
+          </p>
+        </div>
+
+        <div class="video-grid">
+          <!-- YouTube Long-Form Card -->
+          <article class="video-showcase tilt-card reveal" data-tilt-max="6" data-cursor="PLAY">
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <div class="video-media-wrap">
+              <img src="assets/video-youtube.jpg" alt="Cinematic YouTube video editing timeline and color-grading suite render" class="video-media" loading="lazy" />
+              <div class="video-scrim" aria-hidden="true"></div>
+              <span class="glass-badge video-badge">16:9 · YOUTUBE LONG-FORM</span>
+              <div class="play-orb" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                  <polygon points="8 5 20 12 8 19 8 5"></polygon>
+                </svg>
+              </div>
+            </div>
+            <div class="video-body">
+              <h3>YouTube Videos &amp; Documentaries</h3>
+              <p>Story-driven cuts tailored for tech channels, creators, tutorials, vlogs, and brand deep-dives — structured to hold viewers from the opening 10 seconds to the outro.</p>
+              <ul class="check-grid">
+                <li>Strong visual hooks &amp; retention pacing</li>
+                <li>Animated B-roll, callouts &amp; UI screen zoom-ins</li>
+                <li>Clean voiceover mastering &amp; SFX layering</li>
+                <li>Cinema color grading &amp; custom chapter graphics</li>
+              </ul>
+              <ul class="tag-list">
+                <li>Premiere Pro</li>
+                <li>DaVinci Resolve</li>
+                <li>After Effects</li>
+                <li>4K 60fps Export</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Short-Form Vertical Card -->
+          <article class="video-showcase tilt-card reveal" data-tilt-max="6" data-cursor="REEL">
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <div class="video-media-wrap">
+              <img src="assets/video-shorts.jpg" alt="Three floating vertical smartphone screens showing dynamic short-form video edits" class="video-media" loading="lazy" />
+              <div class="video-scrim" aria-hidden="true"></div>
+              <span class="glass-badge video-badge video-badge-alt">9:16 · SHORTS · REELS · TIKTOK</span>
+              <div class="play-orb play-orb-alt" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                  <polygon points="8 5 20 12 8 19 8 5"></polygon>
+                </svg>
+              </div>
+            </div>
+            <div class="video-body">
+              <h3>Short-Form Reels &amp; YouTube Shorts</h3>
+              <p>Fast, kinetic vertical edits engineered to stop the scroll in under 2 seconds — perfect for creators, SaaS founders, app launches, and repurposed podcast clips.</p>
+              <ul class="check-grid">
+                <li>Pattern-interrupt hooks &amp; whip transitions</li>
+                <li>Dynamic animated subtitles &amp; kinetic captions</li>
+                <li>Beat-synced speed ramps &amp; punchy SFX</li>
+                <li>Repurposing long YouTube videos into viral clips</li>
+              </ul>
+              <ul class="tag-list">
+                <li>After Effects</li>
+                <li>CapCut Pro</li>
+                <li>Premiere Pro</li>
+                <li>9:16 Vertical</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <!-- Editing Workflow Strip -->
+        <div class="pipeline-strip glass-panel reveal">
+          <div class="pipeline-step">
+            <span class="mono step-tag">STEP 01</span>
+            <h4>Raw Footages &amp; Brief</h4>
+            <p>Upload clips, channel references, and target vibe.</p>
+          </div>
+          <div class="pipeline-step">
+            <span class="mono step-tag">STEP 02</span>
+            <h4>Cut &amp; Retention Flow</h4>
+            <p>Tight story assembly removing dead air with hook polish.</p>
+          </div>
+          <div class="pipeline-step">
+            <span class="mono step-tag">STEP 03</span>
+            <h4>Motion, Sound &amp; Grade</h4>
+            <p>Kinetic captions, B-roll graphics, SFX, and rich color.</p>
+          </div>
+          <div class="pipeline-step">
+            <span class="mono step-tag">STEP 04</span>
+            <h4>Deliver Ready to Post</h4>
+            <p>Crisp 4K/1080p masters + aspect-ratio versions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         03 · CAPABILITIES — Glowing Glass Cards
+         ===================================================== -->
+    <section class="section" id="capabilities">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">// 03 · CRAFT &amp; DISCIPLINES</p>
+            <h2>Design, code &amp; <span class="serif-italic">cinema motion</span> under one roof</h2>
+          </div>
+        </div>
+
+        <div class="cap-grid">
+          <article class="cap-card tilt-card reveal" data-tilt-max="8">
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <div class="cap-index mono">01</div>
+            <h3>Creative Web Design &amp; Dev</h3>
+            <p>High-contrast editorial websites, interactive UI systems, scroll choreography, and sub-second frontend builds.</p>
+            <ul class="tag-list">
+              <li>React · Next.js</li>
+              <li>TypeScript</li>
+              <li>WebGL / Canvas</li>
+              <li>Figma</li>
+            </ul>
+          </article>
+
+          <article class="cap-card tilt-card reveal" data-tilt-max="8">
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <div class="cap-index mono">02</div>
+            <h3>Mobile App Development</h3>
+            <p>Tactile gesture-driven Android &amp; iOS apps with offline-first architecture, biometric security, and cohesive UI tokens.</p>
+            <ul class="tag-list">
+              <li>Kotlin · Compose</li>
+              <li>Flutter</li>
+              <li>React Native</li>
+              <li>Firebase</li>
+            </ul>
+          </article>
+
+          <article class="cap-card tilt-card reveal" data-tilt-max="8">
+            <div class="tilt-glare" aria-hidden="true"></div>
+            <div class="cap-index mono">03</div>
+            <h3>Video Editing &amp; Motion</h3>
+            <p>Engaging YouTube long-form edits, viral vertical Reels/Shorts, kinetic typography captions, sound design, and color grading.</p>
+            <ul class="tag-list">
+              <li>Premiere Pro</li>
+              <li>After Effects</li>
+              <li>DaVinci Resolve</li>
+              <li>CapCut Pro</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         04 · CONTACT — Big Editorial CTA + Glass Form
+         ===================================================== -->
+    <section class="section contact-section" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-left reveal">
+          <p class="eyebrow">// 04 · COLLABORATE</p>
+          <h2 class="contact-title">
+            Let’s build something <span class="serif-italic gradient-shimmer">unforgettable.</span>
+          </h2>
+          <p class="section-sub">
+            Need a standout website, a flagship Android/iOS app, or high-retention editing for your YouTube channel and Shorts? Send over your brief and I’ll get back to you within 24 hours.
+          </p>
+
+          <div class="email-pill">
+            <a href="mailto:tallapallisatyam@gmail.com" class="mono" id="emailText" data-cursor="MAIL">tallapallisatyam@gmail.com</a>
+            <button type="button" class="btn btn-glow btn-sm" id="copyEmailBtn" data-cursor="COPY">Copy</button>
+          </div>
+
+          <div class="social-links mono" aria-label="Social channels">
+            <a href="https://www.youtube.com/@SatyamTallapalli" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">YouTube @SatyamTallapalli ↗</a>
+            <a href="https://www.youtube.com/@tallapallisatyam" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">YouTube @tallapallisatyam ↗</a>
+            <a href="https://x.com/Satyam_Talapali" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">X / Twitter @Satyam_Talapali ↗</a>
+            <a href="https://www.facebook.com/profile.php?id=61554645896131" target="_blank" rel="noopener noreferrer" data-cursor="OPEN">Facebook ↗</a>
+          </div>
+        </div>
+
+        <form class="contact-form glass-panel reveal" id="contactForm" novalidate>
+          <div class="field">
+            <label for="nameInput" class="mono">Your Name</label>
+            <input id="nameInput" name="name" type="text" placeholder="Maya Sharma" required autocomplete="name" />
+          </div>
+
+          <div class="field">
+            <label for="emailInput" class="mono">Email Address</label>
+            <input id="emailInput" name="email" type="email" placeholder="maya@studio.com" required autocomplete="email" />
+          </div>
+
+          <div class="field">
+            <label for="scopeInput" class="mono">Discipline</label>
+            <select id="scopeInput" name="scope">
+              <option value="Creative Website &amp; Motion">Creative Website &amp; Motion</option>
+              <option value="Mobile App (Android / iOS)">Mobile App (Android / iOS)</option>
+              <option value="YouTube Long-Form Editing">YouTube Long-Form Editing</option>
+              <option value="Short Videos (Reels / Shorts / TikTok)">Short Videos (Reels / Shorts / TikTok)</option>
+              <option value="Web + Mobile Product Suite">Web + Mobile Product Suite</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="messageInput" class="mono">Project Brief</label>
+            <textarea id="messageInput" name="message" rows="4" placeholder="Share your concept, video format, goals, or desired launch window..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-glow btn-full magnetic" data-cursor="SEND">Send Brief</button>
+          <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+          <p class="form-note mono">Demo validation active · Plug in Formspree or Web3Forms for live inbox delivery.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner mono">
+      <span>© <span id="year">2027</span> SATYAM TALLAPALLI · BUILT FOR GITHUB PAGES</span>
+      <a href="#top" class="back-top" data-cursor="TOP">BACK TO TOP ↑</a>
+    </div>
+  </footer>
+
+  <!-- Full-bleed Visual Case Study Modal -->
+  <div class="modal-backdrop" id="projectModal" hidden>
+    <div class="modal-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button type="button" class="icon-btn modal-close" id="modalClose" aria-label="Close case study" data-cursor="CLOSE">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
