@@ -207,7 +207,9 @@ onAuthStateChanged(auth, async (user) => {
       currentAdminUser = null;
       stopFirestoreListener();
       adminAuthGate.hidden = false;
+      adminAuthGate.style.display = 'flex';
       adminProtectedContent.hidden = true;
+      adminProtectedContent.style.display = 'none';
       setAuthError(`Access denied for ${email}. Only ${ADMIN_EMAIL} can access this Admin Panel.`);
       return;
     }
@@ -216,13 +218,17 @@ onAuthStateChanged(auth, async (user) => {
     adminUserEmail.textContent = user.email;
     authFeedback.textContent = '';
     adminAuthGate.hidden = true;
+    adminAuthGate.style.display = 'none';
     adminProtectedContent.hidden = false;
+    adminProtectedContent.style.display = 'block';
     startFirestoreListener();
   } else {
     currentAdminUser = null;
     stopFirestoreListener();
     adminAuthGate.hidden = false;
+    adminAuthGate.style.display = 'flex';
     adminProtectedContent.hidden = true;
+    adminProtectedContent.style.display = 'none';
   }
 });
 
