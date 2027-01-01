@@ -84,9 +84,6 @@
           <button type="button" class="support-tab is-active" data-tab="create" role="tab" aria-selected="true" data-cursor="NEW">
             + Create Ticket
           </button>
-          <button type="button" class="support-tab" data-tab="track" role="tab" aria-selected="false" data-cursor="TRACK">
-            Track My Ticket
-          </button>
           <button type="button" class="support-tab" data-tab="admin" role="tab" aria-selected="false" data-cursor="ADMIN">
             Admin Panel
           </button>
@@ -193,7 +190,6 @@
               <p class="receipt-text">Save this Ticket ID to track updates. A copy has also been sent straight to Satyam’s inbox.</p>
               <div class="receipt-actions">
                 <button type="button" class="btn btn-glow btn-sm" id="copyTicketIdBtn">Copy ID</button>
-                <button type="button" class="btn btn-glass btn-sm" id="jumpTrackBtn">View in Tracker</button>
               </div>
             </div>
 
@@ -207,27 +203,7 @@
       </section>
 
       <!-- =====================================================
-           TAB 2 — CLIENT TICKET TRACKER
-           ===================================================== -->
-      <section class="tab-panel" id="panel-track" role="tabpanel" hidden>
-        <div class="glass-panel tracker-bar">
-          <div class="field tracker-input">
-            <label for="trackQuery" class="mono">Search by Ticket ID or Email</label>
-            <input id="trackQuery" type="search" placeholder="e.g., ST-2027-1042 or you@company.com" />
-          </div>
-          <button type="button" class="btn btn-glow" id="trackSearchBtn" data-cursor="FIND">Search</button>
-          <button type="button" class="btn btn-glass" id="trackResetBtn">Show All</button>
-        </div>
-
-        <p class="storage-note mono">
-          Showing tickets saved in this browser. For real-time cross-device syncing across clients, connect Firebase Firestore or Supabase.
-        </p>
-
-        <div class="ticket-cards" id="trackResults"></div>
-      </section>
-
-      <!-- =====================================================
-           TAB 3 — ADMIN PANEL
+           TAB 2 — ADMIN PANEL (includes Ticket Tracker)
            ===================================================== -->
       <section class="tab-panel" id="panel-admin" role="tabpanel" hidden>
         <!-- Honest Architecture Notice -->
@@ -240,57 +216,84 @@
           </div>
         </div>
 
-        <!-- KPI Summary -->
-        <div class="kpi-grid">
-          <div class="kpi-card glass-panel">
-            <span class="mono">Total Tickets</span>
-            <strong id="kpiTotal">0</strong>
-          </div>
-          <div class="kpi-card glass-panel">
-            <span class="mono">Open</span>
-            <strong id="kpiOpen" class="kpi-cyan">0</strong>
-          </div>
-          <div class="kpi-card glass-panel">
-            <span class="mono">In Progress</span>
-            <strong id="kpiProgress" class="kpi-violet">0</strong>
-          </div>
-          <div class="kpi-card glass-panel">
-            <span class="mono">Resolved</span>
-            <strong id="kpiResolved" class="kpi-green">0</strong>
-          </div>
+        <!-- Admin Inner Sub-Tabs -->
+        <div class="admin-subtabs" role="tablist" aria-label="Admin panel views">
+          <button type="button" class="admin-subtab is-active" data-admin-view="dashboard" role="tab" aria-selected="true">Dashboard</button>
+          <button type="button" class="admin-subtab" data-admin-view="track" role="tab" aria-selected="false">Track Tickets</button>
         </div>
 
-        <!-- Admin Toolbar -->
-        <div class="admin-toolbar glass-panel">
-          <input id="adminSearch" type="search" placeholder="Search ID, client, subject..." aria-label="Search tickets" />
-          <select id="adminStatusFilter" aria-label="Filter by status">
-            <option value="all">All Statuses</option>
-            <option value="Open">Open</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Waiting on Client">Waiting on Client</option>
-            <option value="Resolved">Resolved</option>
-            <option value="Closed">Closed</option>
-          </select>
-          <select id="adminPriorityFilter" aria-label="Filter by priority">
-            <option value="all">All Priorities</option>
-            <option value="Urgent">Urgent</option>
-            <option value="High">High</option>
-            <option value="Normal">Normal</option>
-            <option value="Low">Low</option>
-          </select>
-          <div class="toolbar-actions">
-            <button type="button" class="btn btn-glass btn-sm" id="exportCsvBtn">Export CSV</button>
-            <button type="button" class="btn btn-glass btn-sm" id="exportJsonBtn">Backup JSON</button>
-            <label class="btn btn-glass btn-sm import-label">
-              Import JSON
-              <input type="file" id="importJsonInput" accept="application/json" hidden />
-            </label>
-            <button type="button" class="btn btn-glass btn-sm btn-danger" id="clearDemoBtn">Clear Demo Data</button>
+        <!-- Sub-view 1: Admin Dashboard -->
+        <div class="admin-view is-active" id="admin-view-dashboard">
+          <!-- KPI Summary -->
+          <div class="kpi-grid">
+            <div class="kpi-card glass-panel">
+              <span class="mono">Total Tickets</span>
+              <strong id="kpiTotal">0</strong>
+            </div>
+            <div class="kpi-card glass-panel">
+              <span class="mono">Open</span>
+              <strong id="kpiOpen" class="kpi-cyan">0</strong>
+            </div>
+            <div class="kpi-card glass-panel">
+              <span class="mono">In Progress</span>
+              <strong id="kpiProgress" class="kpi-violet">0</strong>
+            </div>
+            <div class="kpi-card glass-panel">
+              <span class="mono">Resolved</span>
+              <strong id="kpiResolved" class="kpi-green">0</strong>
+            </div>
           </div>
+
+          <!-- Admin Toolbar -->
+          <div class="admin-toolbar glass-panel">
+            <input id="adminSearch" type="search" placeholder="Search ID, client, subject..." aria-label="Search tickets" />
+            <select id="adminStatusFilter" aria-label="Filter by status">
+              <option value="all">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Waiting on Client">Waiting on Client</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+            <select id="adminPriorityFilter" aria-label="Filter by priority">
+              <option value="all">All Priorities</option>
+              <option value="Urgent">Urgent</option>
+              <option value="High">High</option>
+              <option value="Normal">Normal</option>
+              <option value="Low">Low</option>
+            </select>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-glass btn-sm" id="exportCsvBtn">Export CSV</button>
+              <button type="button" class="btn btn-glass btn-sm" id="exportJsonBtn">Backup JSON</button>
+              <label class="btn btn-glass btn-sm import-label">
+                Import JSON
+                <input type="file" id="importJsonInput" accept="application/json" hidden />
+              </label>
+              <button type="button" class="btn btn-glass btn-sm btn-danger" id="clearDemoBtn">Clear Demo Data</button>
+            </div>
+          </div>
+
+          <!-- Admin Tickets List -->
+          <div class="admin-list" id="adminTicketList"></div>
         </div>
 
-        <!-- Admin Tickets List -->
-        <div class="admin-list" id="adminTicketList"></div>
+        <!-- Sub-view 2: Track Tickets (Admin Only) -->
+        <div class="admin-view" id="admin-view-track" hidden>
+          <div class="glass-panel tracker-bar">
+            <div class="field tracker-input">
+              <label for="trackQuery" class="mono">Lookup Ticket ID, Client Name, or Email</label>
+              <input id="trackQuery" type="search" placeholder="e.g., ST-2027-1042 or you@company.com" />
+            </div>
+            <button type="button" class="btn btn-glow" id="trackSearchBtn" data-cursor="FIND">Search</button>
+            <button type="button" class="btn btn-glass" id="trackResetBtn">Show All</button>
+          </div>
+
+          <p class="storage-note mono">
+            Admin ticket lookup · Displays full history and reply threads stored in this browser.
+          </p>
+
+          <div class="ticket-cards" id="trackResults"></div>
+        </div>
       </section>
     </div>
   </main>

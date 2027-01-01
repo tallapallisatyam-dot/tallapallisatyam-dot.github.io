@@ -121,14 +121,34 @@ function formatDate(iso) {
 let tickets = loadTickets();
 
 /* =========================================================
-   Tab Switching (supports #create, #track, #admin)
+   Tab Switching (public: #create, #admin; inner: track)
    ========================================================= */
 const tabs = document.querySelectorAll('.support-tab');
 const panels = {
   create: document.getElementById('panel-create'),
-  track: document.getElementById('panel-track'),
   admin: document.getElementById('panel-admin')
 };
+const adminSubtabs = document.querySelectorAll('.admin-subtab');
+const adminViews = {
+  dashboard: document.getElementById('admin-view-dashboard'),
+  track: document.getElementById('admin-view-track')
+};
+
+function switchAdminView(viewName) {
+  if (!adminViews[viewName]) return;
+  adminSubtabs.forEach((b) => {
+    const active = b.dataset.adminView === viewName;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+  Object.entries(adminViews).forEach(([key, el]) => {
+    const active = key === viewName;
+    el.classList.toggle('is-active', active);
+    el.hidden = !active;
+  });
+  if (viewName === 'track') renderTracker();
+  if (viewName === 'dashboard') renderAdmin();
+}
 
 function switchTab(name) {
   if (!panels[name]) return;
@@ -142,8 +162,10 @@ function switchTab(name) {
     el.classList.toggle('is-active', active);
     el.hidden = !active;
   });
-  if (name === 'track') renderTracker();
-  if (name === 'admin') renderAdmin();
+  if (name === 'admin') {
+    renderAdmin();
+    renderTracker();
+  }
 }
 
 tabs.forEach((t) => {
@@ -154,8 +176,17 @@ tabs.forEach((t) => {
   });
 });
 
+adminSubtabs.forEach((b) => {
+  b.addEventListener('click', () => switchAdminView(b.dataset.adminView));
+});
+
 const initialHash = window.location.hash.replace('#', '');
-if (panels[initialHash]) switchTab(initialHash);
+if (initialHash === 'track') {
+  switchTab('admin');
+  switchAdminView('track');
+} else if (panels[initialHash]) {
+  switchTab(initialHash);
+}
 
 /* =========================================================
    Create Ticket Form -> Web3Forms + Local Dashboard
@@ -166,7 +197,6 @@ const ticketFeedback = document.getElementById('ticketFeedback');
 const ticketReceipt = document.getElementById('ticketReceipt');
 const receiptIdEl = document.getElementById('receiptId');
 const copyTicketIdBtn = document.getElementById('copyTicketIdBtn');
-const jumpTrackBtn = document.getElementById('jumpTrackBtn');
 const tEmailInput = document.getElementById('tEmail');
 const tEmailHint = document.getElementById('tEmailHint');
 let lastCreatedId = '';
@@ -326,11 +356,6 @@ copyTicketIdBtn?.addEventListener('click', async () => {
     copyTicketIdBtn.textContent = 'Copy Manual';
   }
   setTimeout(() => { copyTicketIdBtn.textContent = 'Copy ID'; }, 1800);
-});
-
-jumpTrackBtn?.addEventListener('click', () => {
-  document.getElementById('trackQuery').value = lastCreatedId;
-  switchTab('track');
 });
 
 /* =========================================================

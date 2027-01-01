@@ -284,6 +284,36 @@
   margin-bottom: 1.2rem;
 }
 
+.admin-subtabs {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+.admin-subtab {
+  border: 0;
+  background: transparent;
+  padding: 0.5rem 1.05rem;
+  border-radius: 9px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  transition: background 180ms ease, color 180ms ease;
+}
+.admin-subtab:hover { color: var(--text); }
+.admin-subtab.is-active {
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+}
+
+.admin-view { display: none; }
+.admin-view.is-active { display: block; }
+
 .kpi-card {
   padding: 1.25rem 1.4rem;
   display: flex;
