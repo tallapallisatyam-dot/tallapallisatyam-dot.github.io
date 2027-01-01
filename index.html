@@ -453,6 +453,7 @@
           <div class="field">
             <label for="emailInput" class="mono">Email Address</label>
             <input id="emailInput" name="email" type="email" placeholder="maya@studio.com" required autocomplete="email" />
+            <p class="field-hint mono" id="contactEmailHint" aria-live="polite"></p>
           </div>
 
           <div class="field">
@@ -469,6 +470,10 @@
           <div class="field">
             <label for="messageInput" class="mono">Project Brief</label>
             <textarea id="messageInput" name="message" rows="4" placeholder="Share your concept, video format, goals, or desired launch window..." required></textarea>
+          </div>
+
+          <div class="captcha-wrap">
+            <div class="h-captcha" data-captcha="true" data-theme="dark"></div>
           </div>
 
           <button type="submit" class="btn btn-glow btn-full magnetic" id="submitBtn" data-cursor="SEND">Send Brief</button>
@@ -504,6 +509,8 @@
     </div>
   </div>
 
+  <script src="https://web3forms.com/client/script.js" async defer></script>
+  <script src="validation.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

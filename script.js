@@ -529,6 +529,12 @@ copyEmailBtn?.addEventListener('click', async () => {
 const contactForm = document.getElementById('contactForm');
 const formFeedback = document.getElementById('formFeedback');
 const submitBtn = document.getElementById('submitBtn');
+const contactEmailInput = document.getElementById('emailInput');
+const contactEmailHint = document.getElementById('contactEmailHint');
+
+if (window.FormGuard && contactEmailInput && contactEmailHint) {
+  window.FormGuard.attachLiveEmailValidation(contactEmailInput, contactEmailHint);
+}
 
 contactForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -540,25 +546,58 @@ contactForm?.addEventListener('submit', async (e) => {
   const message = contactForm.message.value.trim();
   const accessKey = contactForm.access_key.value.trim();
 
-  if (!name || !email || !message) {
-    formFeedback.textContent = 'Please complete your name, email, and project brief.';
+  if (name.length < 2) {
+    formFeedback.textContent = 'Please enter your name (at least 2 characters).';
     formFeedback.classList.add('error');
     return;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    formFeedback.textContent = 'Please provide a valid email address.';
-    formFeedback.classList.add('error');
-    return;
-  }
-  if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
-    formFeedback.textContent = 'Web3Forms access key is not set yet. Add your key in index.html to enable live email delivery.';
+  if (message.length < 10) {
+    formFeedback.textContent = 'Please share a brief message (at least 10 characters).';
     formFeedback.classList.add('error');
     return;
   }
 
   submitBtn.disabled = true;
-  submitBtn.textContent = 'Sending...';
+  submitBtn.textContent = 'Verifying...';
   formFeedback.textContent = '';
+
+  const emailCheck = window.FormGuard
+    ? await window.FormGuard.validateEmailFull(email)
+    : { ok: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), error: 'Please provide a valid email address.' };
+
+  if (!emailCheck.ok) {
+    contactEmailInput.classList.remove('field-valid');
+    contactEmailInput.classList.add('field-invalid');
+    if (contactEmailHint) {
+      contactEmailHint.classList.remove('is-ok');
+      contactEmailHint.classList.add('is-error');
+      contactEmailHint.textContent = emailCheck.error;
+    }
+    formFeedback.textContent = emailCheck.error;
+    formFeedback.classList.add('error');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send Brief';
+    return;
+  }
+
+  const hCaptchaToken = window.FormGuard ? window.FormGuard.getCaptchaToken(contactForm) : '';
+  if (!hCaptchaToken) {
+    formFeedback.textContent = 'Please complete the captcha verification before sending.';
+    formFeedback.classList.add('error');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send Brief';
+    return;
+  }
+
+  if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+    formFeedback.textContent = 'Web3Forms access key is not set yet. Add your key in index.html to enable live email delivery.';
+    formFeedback.classList.add('error');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send Brief';
+    return;
+  }
+
+  submitBtn.textContent = 'Sending...';
 
   try {
     const response = await fetch('https://api.web3forms.com/submit', {
@@ -572,17 +611,20 @@ contactForm?.addEventListener('submit', async (e) => {
         subject: `New Portfolio Inquiry — ${scope}`,
         from_name: 'Satyam Tallapalli Portfolio',
         name,
-        email,
+        email: emailCheck.email || email,
         discipline: scope,
         message,
-        botcheck: contactForm.botcheck.checked
+        botcheck: contactForm.botcheck.checked,
+        'h-captcha-response': hCaptchaToken
       })
     });
 
     const result = await response.json();
     if (response.ok && result.success) {
-      formFeedback.textContent = `Thanks, ${name}! Your brief was sent — I’ll reply to ${email} within 24 hours.`;
+      formFeedback.textContent = `Thanks, ${name}! Your brief was sent — I’ll reply to ${emailCheck.email || email} within 24 hours.`;
       contactForm.reset();
+      contactEmailInput.classList.remove('field-valid', 'field-invalid');
+      if (contactEmailHint) contactEmailHint.textContent = '';
     } else {
       formFeedback.textContent = result.message || 'Could not send message right now. Please email tallapallisatyam@gmail.com directly.';
       formFeedback.classList.add('error');
@@ -591,6 +633,7 @@ contactForm?.addEventListener('submit', async (e) => {
     formFeedback.textContent = 'Network error — please try again or email tallapallisatyam@gmail.com directly.';
     formFeedback.classList.add('error');
   } finally {
+    if (window.FormGuard) window.FormGuard.resetCaptcha();
     submitBtn.disabled = false;
     submitBtn.textContent = 'Send Brief';
   }

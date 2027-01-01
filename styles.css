@@ -1060,6 +1060,32 @@ img { display: block; max-width: 100%; }
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
 }
+.field input.field-valid {
+  border-color: rgba(20, 241, 217, 0.72);
+  box-shadow: 0 0 0 3px rgba(20, 241, 217, 0.12);
+}
+.field input.field-invalid {
+  border-color: rgba(251, 113, 133, 0.78);
+  box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.14);
+}
+.field-hint {
+  font-size: 0.7rem;
+  min-height: 1em;
+  color: var(--muted);
+}
+.field-hint.is-ok { color: #14f1d9; }
+.field-hint.is-error { color: #fda4af; }
+
+.captcha-wrap {
+  display: flex;
+  justify-content: flex-start;
+  overflow-x: auto;
+  padding: 0.25rem 0;
+  cursor: auto;
+}
+.captcha-wrap * {
+  cursor: auto;
+}
 .field textarea { resize: vertical; }
 
 .form-feedback { font-size: 0.86rem; color: var(--accent); min-height: 1.2em; }

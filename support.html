@@ -110,6 +110,7 @@
               <div class="field">
                 <label for="tEmail" class="mono">Email Address</label>
                 <input id="tEmail" name="email" type="email" placeholder="you@company.com" required autocomplete="email" />
+                <p class="field-hint mono" id="tEmailHint" aria-live="polite"></p>
               </div>
             </div>
 
@@ -149,6 +150,10 @@
             <div class="field">
               <label for="tDesc" class="mono">Issue / Request Details</label>
               <textarea id="tDesc" name="description" rows="5" placeholder="Describe what happened, steps to reproduce, timestamps, or desired updates..." required></textarea>
+            </div>
+
+            <div class="captcha-wrap">
+              <div class="h-captcha" data-captcha="true" data-theme="dark"></div>
             </div>
 
             <button type="submit" class="btn btn-glow btn-full" id="ticketSubmitBtn" data-cursor="SEND">
@@ -310,6 +315,8 @@
     </div>
   </div>
 
+  <script src="https://web3forms.com/client/script.js" async defer></script>
+  <script src="validation.js"></script>
   <script src="support.js"></script>
 </body>
 </html>

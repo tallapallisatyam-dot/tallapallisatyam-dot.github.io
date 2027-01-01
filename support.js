@@ -167,7 +167,13 @@ const ticketReceipt = document.getElementById('ticketReceipt');
 const receiptIdEl = document.getElementById('receiptId');
 const copyTicketIdBtn = document.getElementById('copyTicketIdBtn');
 const jumpTrackBtn = document.getElementById('jumpTrackBtn');
+const tEmailInput = document.getElementById('tEmail');
+const tEmailHint = document.getElementById('tEmailHint');
 let lastCreatedId = '';
+
+if (window.FormGuard && tEmailInput && tEmailHint) {
+  window.FormGuard.attachLiveEmailValidation(tEmailInput, tEmailHint);
+}
 
 ticketForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -181,21 +187,68 @@ ticketForm?.addEventListener('submit', async (e) => {
   const refUrl = ticketForm.refUrl.value.trim();
   const description = ticketForm.description.value.trim();
 
-  if (!name || !email || !subject || !description) {
-    ticketFeedback.textContent = 'Please complete your name, email, subject, and issue details.';
+  if (name.length < 2) {
+    ticketFeedback.textContent = 'Please enter your full name (at least 2 characters).';
     ticketFeedback.classList.add('error');
     return;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    ticketFeedback.textContent = 'Please enter a valid email address.';
+  if (subject.length < 4) {
+    ticketFeedback.textContent = 'Please enter a descriptive ticket subject (at least 4 characters).';
     ticketFeedback.classList.add('error');
+    return;
+  }
+  if (refUrl) {
+    try {
+      const parsed = new URL(refUrl);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('Invalid protocol');
+    } catch (err) {
+      ticketFeedback.textContent = 'Reference URL must be a valid link starting with https:// or http://.';
+      ticketFeedback.classList.add('error');
+      return;
+    }
+  }
+  if (description.length < 10) {
+    ticketFeedback.textContent = 'Please provide at least 10 characters describing your issue or request.';
+    ticketFeedback.classList.add('error');
+    return;
+  }
+
+  ticketSubmitBtn.disabled = true;
+  ticketSubmitBtn.textContent = 'Verifying...';
+  ticketFeedback.textContent = '';
+
+  const emailCheck = window.FormGuard
+    ? await window.FormGuard.validateEmailFull(email)
+    : { ok: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), error: 'Please enter a valid email address.' };
+
+  if (!emailCheck.ok) {
+    tEmailInput.classList.remove('field-valid');
+    tEmailInput.classList.add('field-invalid');
+    if (tEmailHint) {
+      tEmailHint.classList.remove('is-ok');
+      tEmailHint.classList.add('is-error');
+      tEmailHint.textContent = emailCheck.error;
+    }
+    ticketFeedback.textContent = emailCheck.error;
+    ticketFeedback.classList.add('error');
+    ticketSubmitBtn.disabled = false;
+    ticketSubmitBtn.textContent = 'Submit Support Ticket';
+    return;
+  }
+
+  const hCaptchaToken = window.FormGuard ? window.FormGuard.getCaptchaToken(ticketForm) : '';
+  if (!hCaptchaToken) {
+    ticketFeedback.textContent = 'Please complete the captcha verification before submitting your ticket.';
+    ticketFeedback.classList.add('error');
+    ticketSubmitBtn.disabled = false;
+    ticketSubmitBtn.textContent = 'Submit Support Ticket';
     return;
   }
 
   const newTicket = {
     id: generateTicketId(),
     name,
-    email,
+    email: emailCheck.email || email,
     category,
     priority,
     subject,
@@ -206,11 +259,10 @@ ticketForm?.addEventListener('submit', async (e) => {
     replies: []
   };
 
-  ticketSubmitBtn.disabled = true;
   ticketSubmitBtn.textContent = 'Submitting Ticket...';
-  ticketFeedback.textContent = '';
 
   let emailed = false;
+  let apiError = '';
   try {
     const res = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
@@ -224,16 +276,18 @@ ticketForm?.addEventListener('submit', async (e) => {
         from_name: 'Satyam Support Portal',
         ticket_id: newTicket.id,
         name,
-        email,
+        email: newTicket.email,
         category,
         priority,
         reference_url: refUrl || 'None',
         message: description,
-        botcheck: ticketForm.botcheck.checked
+        botcheck: ticketForm.botcheck.checked,
+        'h-captcha-response': hCaptchaToken
       })
     });
     const data = await res.json();
     emailed = res.ok && data.success;
+    if (!emailed && data.message) apiError = data.message;
   } catch (err) {
     emailed = false;
   }
@@ -249,11 +303,16 @@ ticketForm?.addEventListener('submit', async (e) => {
   if (emailed) {
     ticketFeedback.textContent = `Ticket ${newTicket.id} created and emailed to Satyam!`;
   } else {
-    ticketFeedback.textContent = `Ticket ${newTicket.id} saved locally, but email delivery failed. Please email tallapallisatyam@gmail.com with this ID.`;
+    ticketFeedback.textContent = apiError
+      ? `Ticket ${newTicket.id} saved locally, email failed: ${apiError}`
+      : `Ticket ${newTicket.id} saved locally, but email delivery failed. Please email tallapallisatyam@gmail.com with this ID.`;
     ticketFeedback.classList.add('error');
   }
 
   ticketForm.reset();
+  tEmailInput.classList.remove('field-valid', 'field-invalid');
+  if (tEmailHint) tEmailHint.textContent = '';
+  if (window.FormGuard) window.FormGuard.resetCaptcha();
   ticketSubmitBtn.disabled = false;
   ticketSubmitBtn.textContent = 'Submit Support Ticket';
 });
