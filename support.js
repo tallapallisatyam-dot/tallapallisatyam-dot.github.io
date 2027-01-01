@@ -1,66 +1,50 @@
 /* =========================================================
-   Support Center — Ticket Creation, Tracker & Admin Panel
+   Support Center — Firebase Auth + Cloud Firestore + Web3Forms
    ========================================================= */
-const STORAGE_KEY = 'satyam_support_tickets_v1';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  doc,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
+  query,
+  orderBy,
+  arrayUnion
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyCyuBJ0mkhxbwtnsSqlnDvanhbDqo_DQ1w',
+  authDomain: 'satyam-portfolio-support.firebaseapp.com',
+  projectId: 'satyam-portfolio-support',
+  storageBucket: 'satyam-portfolio-support.firebasestorage.app',
+  messagingSenderId: '118734138430',
+  appId: '1:118734138430:web:094b3c0b5452f46ca5756f',
+  measurementId: 'G-NZDKMKVVRY'
+};
+
+const ADMIN_EMAIL = 'tallapallisatyam@gmail.com';
 const WEB3FORMS_KEY = '12ee7d2d-9822-4589-9dc8-db4386dda847';
 const STATUSES = ['Open', 'In Progress', 'Waiting on Client', 'Resolved', 'Closed'];
 
-const DEMO_TICKETS = [
-  {
-    id: 'ST-2027-1042',
-    name: 'Demo Client — Rohan K.',
-    email: 'rohan@example.com',
-    category: 'YouTube / Video Editing',
-    priority: 'High',
-    subject: 'Adjust motion captions & SFX at 03:45 in EP 12',
-    refUrl: 'https://youtube.com',
-    description: 'Great rough cut! Please brighten the keyframe text color around 03:45 and lower the whoosh SFX by ~4 dB.',
-    status: 'In Progress',
-    createdAt: '2027-01-01T09:15:00Z',
-    isDemo: true,
-    replies: [
-      {
-        author: 'Satyam Tallapalli',
-        text: 'On it — revising captions and mixing audio now. Updated 4K preview will be ready this evening.',
-        at: '2027-01-01T10:02:00Z'
-      }
-    ]
-  },
-  {
-    id: 'ST-2027-1038',
-    name: 'Demo Client — Priya S.',
-    email: 'priya@example.com',
-    category: 'Mobile App Issue',
-    priority: 'Urgent',
-    subject: 'Push notifications delayed on Android 15',
-    refUrl: '',
-    description: 'Visitor approval alerts arrive ~2 minutes late when battery optimization is enabled on Pixel devices.',
-    status: 'Open',
-    createdAt: '2026-12-30T15:30:00Z',
-    isDemo: true,
-    replies: []
-  },
-  {
-    id: 'ST-2027-1029',
-    name: 'Demo Client — Vikram M.',
-    email: 'vikram@example.com',
-    category: 'Website Support',
-    priority: 'Normal',
-    subject: 'Swap hero banner image & update launch date',
-    refUrl: 'https://tallapallisatyam-dot.github.io',
-    description: 'Please update the Q1 launch date copy and push the revised compressed hero asset.',
-    status: 'Resolved',
-    createdAt: '2026-12-27T11:20:00Z',
-    isDemo: true,
-    replies: [
-      {
-        author: 'Satyam Tallapalli',
-        text: 'Updated and deployed live! Let me know if you need any further tweaks.',
-        at: '2026-12-27T14:40:00Z'
-      }
-    ]
-  }
-];
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const ticketsCol = collection(db, 'tickets');
+
+let tickets = [];
+let unsubscribeTickets = null;
+let currentAdminUser = null;
 
 function escapeHtml(str = '') {
   return String(str).replace(/[&<>"']/g, (ch) => ({
@@ -70,24 +54,6 @@ function escapeHtml(str = '') {
     '"': '&quot;',
     "'": '&#39;'
   }[ch]));
-}
-
-function loadTickets() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEMO_TICKETS));
-      return [...DEMO_TICKETS];
-    }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function saveTickets(list) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
 }
 
 function generateTicketId() {
@@ -118,8 +84,6 @@ function formatDate(iso) {
   }
 }
 
-let tickets = loadTickets();
-
 /* =========================================================
    Tab Switching (public: #create, #admin; inner: track)
    ========================================================= */
@@ -146,8 +110,10 @@ function switchAdminView(viewName) {
     el.classList.toggle('is-active', active);
     el.hidden = !active;
   });
-  if (viewName === 'track') renderTracker();
-  if (viewName === 'dashboard') renderAdmin();
+  if (currentAdminUser) {
+    if (viewName === 'track') renderTracker();
+    if (viewName === 'dashboard') renderAdmin();
+  }
 }
 
 function switchTab(name) {
@@ -162,7 +128,7 @@ function switchTab(name) {
     el.classList.toggle('is-active', active);
     el.hidden = !active;
   });
-  if (name === 'admin') {
+  if (name === 'admin' && currentAdminUser) {
     renderAdmin();
     renderTracker();
   }
@@ -189,7 +155,117 @@ if (initialHash === 'track') {
 }
 
 /* =========================================================
-   Create Ticket Form -> Web3Forms + Local Dashboard
+   Firebase Authentication Gate for Admin Panel
+   ========================================================= */
+const adminAuthGate = document.getElementById('adminAuthGate');
+const adminProtectedContent = document.getElementById('adminProtectedContent');
+const adminUserEmail = document.getElementById('adminUserEmail');
+const authFeedback = document.getElementById('authFeedback');
+const googleSignInBtn = document.getElementById('googleSignInBtn');
+const adminLoginForm = document.getElementById('adminLoginForm');
+const emailSignInBtn = document.getElementById('emailSignInBtn');
+const adminSignOutBtn = document.getElementById('adminSignOutBtn');
+
+function setAuthError(msg) {
+  authFeedback.classList.add('error');
+  authFeedback.textContent = msg;
+}
+
+function stopFirestoreListener() {
+  if (unsubscribeTickets) {
+    unsubscribeTickets();
+    unsubscribeTickets = null;
+  }
+  tickets = [];
+}
+
+function startFirestoreListener() {
+  stopFirestoreListener();
+  const q = query(ticketsCol, orderBy('createdAt', 'desc'));
+  unsubscribeTickets = onSnapshot(
+    q,
+    (snapshot) => {
+      tickets = snapshot.docs.map((d) => ({ docId: d.id, ...d.data() }));
+      renderAdmin();
+      renderTracker();
+    },
+    (err) => {
+      console.error('Firestore read error:', err);
+      const list = document.getElementById('adminTicketList');
+      if (list) {
+        list.innerHTML = `<div class="glass-panel empty-state">Could not load tickets from Firestore (${escapeHtml(err.code || err.message)}). Confirm your Firestore Security Rules are published.</div>`;
+      }
+    }
+  );
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    const email = (user.email || '').toLowerCase();
+    if (email !== ADMIN_EMAIL) {
+      await signOut(auth);
+      currentAdminUser = null;
+      stopFirestoreListener();
+      adminAuthGate.hidden = false;
+      adminProtectedContent.hidden = true;
+      setAuthError(`Access denied for ${email}. Only ${ADMIN_EMAIL} can access this Admin Panel.`);
+      return;
+    }
+
+    currentAdminUser = user;
+    adminUserEmail.textContent = user.email;
+    authFeedback.textContent = '';
+    adminAuthGate.hidden = true;
+    adminProtectedContent.hidden = false;
+    startFirestoreListener();
+  } else {
+    currentAdminUser = null;
+    stopFirestoreListener();
+    adminAuthGate.hidden = false;
+    adminProtectedContent.hidden = true;
+  }
+});
+
+googleSignInBtn?.addEventListener('click', async () => {
+  authFeedback.textContent = '';
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    await signInWithPopup(auth, provider);
+  } catch (err) {
+    setAuthError(err.code === 'auth/popup-closed-by-user' ? 'Sign-in popup closed.' : (err.message || 'Google sign-in failed.'));
+  }
+});
+
+adminLoginForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  authFeedback.textContent = '';
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminPassword').value;
+  if (!email || !password) {
+    setAuthError('Enter both your admin email and password.');
+    return;
+  }
+  emailSignInBtn.disabled = true;
+  emailSignInBtn.textContent = 'Signing in...';
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    adminLoginForm.reset();
+    document.getElementById('adminEmail').value = ADMIN_EMAIL;
+  } catch (err) {
+    setAuthError('Invalid email or password. Check your account in Firebase Authentication → Users.');
+  } finally {
+    emailSignInBtn.disabled = false;
+    emailSignInBtn.textContent = 'Sign in with Email';
+  }
+});
+
+adminSignOutBtn?.addEventListener('click', async () => {
+  await signOut(auth);
+});
+
+/* =========================================================
+   Create Ticket Form -> Cloud Firestore + Web3Forms Email
    ========================================================= */
 const ticketForm = document.getElementById('ticketForm');
 const ticketSubmitBtn = document.getElementById('ticketSubmitBtn');
@@ -291,6 +367,18 @@ ticketForm?.addEventListener('submit', async (e) => {
 
   ticketSubmitBtn.textContent = 'Submitting Ticket...';
 
+  // 1. Save to Cloud Firestore
+  let savedToCloud = false;
+  let cloudErr = '';
+  try {
+    await addDoc(ticketsCol, newTicket);
+    savedToCloud = true;
+  } catch (err) {
+    cloudErr = err.code || err.message;
+    console.error('Firestore write error:', err);
+  }
+
+  // 2. Send instant email notification via Web3Forms
   let emailed = false;
   let apiError = '';
   try {
@@ -322,26 +410,26 @@ ticketForm?.addEventListener('submit', async (e) => {
     emailed = false;
   }
 
-  // Always save locally so the client & local dashboard record the ticket ID
-  tickets.unshift(newTicket);
-  saveTickets(tickets);
-  lastCreatedId = newTicket.id;
+  if (savedToCloud || emailed) {
+    lastCreatedId = newTicket.id;
+    receiptIdEl.textContent = newTicket.id;
+    ticketReceipt.hidden = false;
+    ticketForm.reset();
+    tEmailInput.classList.remove('field-valid', 'field-invalid');
+    if (tEmailHint) tEmailHint.textContent = '';
+  }
 
-  receiptIdEl.textContent = newTicket.id;
-  ticketReceipt.hidden = false;
-
-  if (emailed) {
-    ticketFeedback.textContent = `Ticket ${newTicket.id} created and emailed to Satyam!`;
+  if (savedToCloud && emailed) {
+    ticketFeedback.textContent = `Ticket ${newTicket.id} submitted! Saved to Admin Console and emailed to Satyam.`;
+  } else if (savedToCloud && !emailed) {
+    ticketFeedback.textContent = `Ticket ${newTicket.id} saved to Admin Console${apiError ? ` (email note: ${apiError})` : ''}.`;
+  } else if (!savedToCloud && emailed) {
+    ticketFeedback.textContent = `Ticket ${newTicket.id} emailed to Satyam (cloud sync pending Firestore rules: ${cloudErr}).`;
   } else {
-    ticketFeedback.textContent = apiError
-      ? `Ticket ${newTicket.id} saved locally, email failed: ${apiError}`
-      : `Ticket ${newTicket.id} saved locally, but email delivery failed. Please email tallapallisatyam@gmail.com with this ID.`;
+    ticketFeedback.textContent = 'Could not submit ticket right now. Please email tallapallisatyam@gmail.com directly.';
     ticketFeedback.classList.add('error');
   }
 
-  ticketForm.reset();
-  tEmailInput.classList.remove('field-valid', 'field-invalid');
-  if (tEmailHint) tEmailHint.textContent = '';
   if (window.FormGuard) window.FormGuard.resetCaptcha();
   ticketSubmitBtn.disabled = false;
   ticketSubmitBtn.textContent = 'Submit Support Ticket';
@@ -359,23 +447,25 @@ copyTicketIdBtn?.addEventListener('click', async () => {
 });
 
 /* =========================================================
-   Client Ticket Tracker
+   Admin Track Tickets Sub-View
    ========================================================= */
 const trackQuery = document.getElementById('trackQuery');
 const trackResults = document.getElementById('trackResults');
 
 function renderTracker() {
+  if (!currentAdminUser || !trackResults) return;
   const q = (trackQuery?.value || '').trim().toLowerCase();
   const filtered = q
     ? tickets.filter((t) =>
-        t.id.toLowerCase().includes(q) ||
-        t.email.toLowerCase().includes(q) ||
-        t.subject.toLowerCase().includes(q)
+        (t.id || '').toLowerCase().includes(q) ||
+        (t.name || '').toLowerCase().includes(q) ||
+        (t.email || '').toLowerCase().includes(q) ||
+        (t.subject || '').toLowerCase().includes(q)
       )
     : tickets;
 
   if (!filtered.length) {
-    trackResults.innerHTML = `<div class="glass-panel empty-state">No matching tickets found in this browser.</div>`;
+    trackResults.innerHTML = `<div class="glass-panel empty-state">No matching tickets found in Cloud Firestore.</div>`;
     return;
   }
 
@@ -418,7 +508,7 @@ document.getElementById('trackResetBtn')?.addEventListener('click', () => {
 trackQuery?.addEventListener('input', renderTracker);
 
 /* =========================================================
-   Admin Panel
+   Admin Dashboard
    ========================================================= */
 const adminSearch = document.getElementById('adminSearch');
 const adminStatusFilter = document.getElementById('adminStatusFilter');
@@ -433,6 +523,7 @@ function updateKpis() {
 }
 
 function renderAdmin() {
+  if (!currentAdminUser || !adminTicketList) return;
   updateKpis();
 
   const q = (adminSearch?.value || '').trim().toLowerCase();
@@ -441,28 +532,27 @@ function renderAdmin() {
 
   const list = tickets.filter((t) => {
     const matchQ = !q ||
-      t.id.toLowerCase().includes(q) ||
-      t.name.toLowerCase().includes(q) ||
-      t.email.toLowerCase().includes(q) ||
-      t.subject.toLowerCase().includes(q);
+      (t.id || '').toLowerCase().includes(q) ||
+      (t.name || '').toLowerCase().includes(q) ||
+      (t.email || '').toLowerCase().includes(q) ||
+      (t.subject || '').toLowerCase().includes(q);
     const matchS = sFilter === 'all' || t.status === sFilter;
     const matchP = pFilter === 'all' || t.priority === pFilter;
     return matchQ && matchS && matchP;
   });
 
   if (!list.length) {
-    adminTicketList.innerHTML = `<div class="glass-panel empty-state">No tickets match your current filters.</div>`;
+    adminTicketList.innerHTML = `<div class="glass-panel empty-state">No cloud tickets yet matching these filters. Submit one on <strong>+ Create Ticket</strong> to test!</div>`;
     return;
   }
 
   adminTicketList.innerHTML = list.map((t) => `
-    <article class="ticket-card glass-panel" data-ticket-id="${escapeHtml(t.id)}">
+    <article class="ticket-card glass-panel" data-doc-id="${escapeHtml(t.docId)}">
       <div class="ticket-card-top">
         <div class="ticket-id-group">
           <span class="ticket-id">${escapeHtml(t.id)}</span>
           <span class="prio-pill ${prioClass(t.priority)}">${escapeHtml(t.priority)}</span>
           <span class="glass-badge">${escapeHtml(t.category)}</span>
-          ${t.isDemo ? '<span class="mono" style="font-size:0.65rem;color:#fcd34d">DEMO</span>' : ''}
         </div>
         <span class="status-pill ${statusClass(t.status)}">${escapeHtml(t.status)}</span>
       </div>
@@ -478,34 +568,37 @@ function renderAdmin() {
       </div>
 
       <div class="admin-actions">
-        <select class="status-select" data-id="${escapeHtml(t.id)}" aria-label="Change ticket status">
+        <select class="status-select" data-doc-id="${escapeHtml(t.docId)}" aria-label="Change ticket status">
           ${STATUSES.map((s) => `<option value="${s}" ${s === t.status ? 'selected' : ''}>${s}</option>`).join('')}
         </select>
-        <button type="button" class="btn btn-glow btn-sm reply-btn" data-id="${escapeHtml(t.id)}">Reply / Details</button>
-        <button type="button" class="btn btn-glass btn-sm btn-danger delete-btn" data-id="${escapeHtml(t.id)}">Delete</button>
+        <button type="button" class="btn btn-glow btn-sm reply-btn" data-doc-id="${escapeHtml(t.docId)}">Reply / Details</button>
+        <button type="button" class="btn btn-glass btn-sm btn-danger delete-btn" data-doc-id="${escapeHtml(t.docId)}">Delete</button>
       </div>
     </article>
   `).join('');
 
   adminTicketList.querySelectorAll('.status-select').forEach((sel) => {
-    sel.addEventListener('change', () => {
-      const target = tickets.find((item) => item.id === sel.dataset.id);
-      if (!target) return;
-      target.status = sel.value;
-      saveTickets(tickets);
-      renderAdmin();
+    sel.addEventListener('change', async () => {
+      try {
+        await updateDoc(doc(db, 'tickets', sel.dataset.docId), { status: sel.value });
+      } catch (err) {
+        alert('Failed to update status: ' + err.message);
+      }
     });
   });
 
   adminTicketList.querySelectorAll('.reply-btn').forEach((btn) => {
-    btn.addEventListener('click', () => openAdminModal(btn.dataset.id));
+    btn.addEventListener('click', () => openAdminModal(btn.dataset.docId));
   });
 
   adminTicketList.querySelectorAll('.delete-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      tickets = tickets.filter((item) => item.id !== btn.dataset.id);
-      saveTickets(tickets);
-      renderAdmin();
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this ticket permanently from Cloud Firestore?')) return;
+      try {
+        await deleteDoc(doc(db, 'tickets', btn.dataset.docId));
+      } catch (err) {
+        alert('Failed to delete ticket: ' + err.message);
+      }
     });
   });
 }
@@ -513,13 +606,6 @@ function renderAdmin() {
 adminSearch?.addEventListener('input', renderAdmin);
 adminStatusFilter?.addEventListener('change', renderAdmin);
 adminPriorityFilter?.addEventListener('change', renderAdmin);
-
-// Clear Demo Data
-document.getElementById('clearDemoBtn')?.addEventListener('click', () => {
-  tickets = tickets.filter((t) => !t.isDemo);
-  saveTickets(tickets);
-  renderAdmin();
-});
 
 // Export CSV
 document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
@@ -535,27 +621,6 @@ document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
 // Backup JSON
 document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
   downloadFile(JSON.stringify(tickets, null, 2), 'support-tickets-backup.json', 'application/json');
-});
-
-// Import JSON
-document.getElementById('importJsonInput')?.addEventListener('change', (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const imported = JSON.parse(String(reader.result));
-      if (Array.isArray(imported)) {
-        tickets = imported;
-        saveTickets(tickets);
-        renderAdmin();
-      }
-    } catch (err) {
-      alert('Invalid JSON backup file.');
-    }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
 });
 
 function downloadFile(content, filename, mime) {
@@ -575,8 +640,8 @@ const adminModal = document.getElementById('adminModal');
 const adminModalContent = document.getElementById('adminModalContent');
 const adminModalClose = document.getElementById('adminModalClose');
 
-function openAdminModal(id) {
-  const t = tickets.find((item) => item.id === id);
+function openAdminModal(docId) {
+  const t = tickets.find((item) => item.docId === docId);
   if (!t) return;
 
   adminModalContent.innerHTML = `
@@ -618,23 +683,28 @@ function openAdminModal(id) {
   adminModal.hidden = false;
   document.body.style.overflow = 'hidden';
 
-  document.getElementById('replyForm').addEventListener('submit', (e) => {
+  document.getElementById('replyForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = document.getElementById('replyInput').value.trim();
     if (!text) return;
-    t.replies = t.replies || [];
-    t.replies.push({ author: 'Satyam Tallapalli', text, at: new Date().toISOString() });
-    if (t.status === 'Open') t.status = 'In Progress';
-    saveTickets(tickets);
-    renderAdmin();
-    openAdminModal(t.id);
+    const reply = { author: 'Satyam Tallapalli', text, at: new Date().toISOString() };
+    const updates = { replies: arrayUnion(reply) };
+    if (t.status === 'Open') updates.status = 'In Progress';
+    try {
+      await updateDoc(doc(db, 'tickets', docId), updates);
+      closeAdminModal();
+    } catch (err) {
+      alert('Failed to post reply: ' + err.message);
+    }
   });
 
-  document.getElementById('markResolvedBtn').addEventListener('click', () => {
-    t.status = 'Resolved';
-    saveTickets(tickets);
-    renderAdmin();
-    closeAdminModal();
+  document.getElementById('markResolvedBtn').addEventListener('click', async () => {
+    try {
+      await updateDoc(doc(db, 'tickets', docId), { status: 'Resolved' });
+      closeAdminModal();
+    } catch (err) {
+      alert('Failed to mark resolved: ' + err.message);
+    }
   });
 }
 
