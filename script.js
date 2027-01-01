@@ -599,6 +599,47 @@ contactForm?.addEventListener('submit', async (e) => {
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+/* =========================================================
+   Unique Visitor Counter (increments once per browser)
+   ========================================================= */
+(function initUniqueVisitorCounter() {
+  const countEl = document.getElementById('uniqueVisitorCount');
+  if (!countEl) return;
+
+  const COUNTER_KEY = 'satyam-tallapalli-portfolio-unique-visitors';
+  const FLAG_KEY = 'satyam_unique_visitor_v1';
+  const CACHE_KEY = 'satyam_unique_visitor_last_count';
+
+  let alreadyCounted = false;
+  try {
+    alreadyCounted = localStorage.getItem(FLAG_KEY) === '1';
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached && !isNaN(Number(cached))) {
+      countEl.textContent = Number(cached).toLocaleString();
+    }
+  } catch (e) {}
+
+  const action = alreadyCounted ? 'get' : 'hit';
+  const url = `https://countapi.mileshilliard.com/api/v1/${action}/${COUNTER_KEY}`;
+
+  fetch(url)
+    .then((res) => res.json())
+    .then((data) => {
+      const value = Number(data && data.value);
+      if (!Number.isFinite(value)) return;
+      countEl.textContent = value.toLocaleString();
+      try {
+        localStorage.setItem(FLAG_KEY, '1');
+        localStorage.setItem(CACHE_KEY, String(value));
+      } catch (e) {}
+    })
+    .catch(() => {
+      if (countEl.textContent === '—') {
+        countEl.textContent = '1';
+      }
+    });
+})();
+
 const revealItems = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(
