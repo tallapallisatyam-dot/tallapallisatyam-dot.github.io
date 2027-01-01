@@ -435,7 +435,12 @@
           </div>
         </div>
 
-        <form class="contact-form glass-panel reveal" id="contactForm" novalidate>
+        <form class="contact-form glass-panel reveal" id="contactForm" action="https://api.web3forms.com/submit" method="POST" novalidate>
+          <input type="hidden" name="access_key" id="web3formsKey" value="12ee7d2d-9822-4589-9dc8-db4386dda847" />
+          <input type="hidden" name="subject" value="New Portfolio Inquiry — Satyam Tallapalli" />
+          <input type="hidden" name="from_name" value="Satyam Tallapalli Portfolio" />
+          <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />
+
           <div class="field">
             <label for="nameInput" class="mono">Your Name</label>
             <input id="nameInput" name="name" type="text" placeholder="Maya Sharma" required autocomplete="name" />
@@ -462,9 +467,9 @@
             <textarea id="messageInput" name="message" rows="4" placeholder="Share your concept, video format, goals, or desired launch window..." required></textarea>
           </div>
 
-          <button type="submit" class="btn btn-glow btn-full magnetic" data-cursor="SEND">Send Brief</button>
+          <button type="submit" class="btn btn-glow btn-full magnetic" id="submitBtn" data-cursor="SEND">Send Brief</button>
           <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
-          <p class="form-note mono">Demo validation active · Plug in Formspree or Web3Forms for live inbox delivery.</p>
+          <p class="form-note mono">Delivered directly to my inbox · Response within 24 hours.</p>
         </form>
       </div>
     </section>

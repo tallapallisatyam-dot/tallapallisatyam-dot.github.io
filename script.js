@@ -528,12 +528,17 @@ copyEmailBtn?.addEventListener('click', async () => {
 
 const contactForm = document.getElementById('contactForm');
 const formFeedback = document.getElementById('formFeedback');
-contactForm?.addEventListener('submit', (e) => {
+const submitBtn = document.getElementById('submitBtn');
+
+contactForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
   formFeedback.classList.remove('error');
+
   const name = contactForm.name.value.trim();
   const email = contactForm.email.value.trim();
+  const scope = contactForm.scope.value;
   const message = contactForm.message.value.trim();
+  const accessKey = contactForm.access_key.value.trim();
 
   if (!name || !email || !message) {
     formFeedback.textContent = 'Please complete your name, email, and project brief.';
@@ -545,8 +550,50 @@ contactForm?.addEventListener('submit', (e) => {
     formFeedback.classList.add('error');
     return;
   }
-  formFeedback.textContent = `Brief received from ${name}! Connect Formspree or Web3Forms to forward messages live.`;
-  contactForm.reset();
+  if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+    formFeedback.textContent = 'Web3Forms access key is not set yet. Add your key in index.html to enable live email delivery.';
+    formFeedback.classList.add('error');
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Sending...';
+  formFeedback.textContent = '';
+
+  try {
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        access_key: accessKey,
+        subject: `New Portfolio Inquiry — ${scope}`,
+        from_name: 'Satyam Tallapalli Portfolio',
+        name,
+        email,
+        discipline: scope,
+        message,
+        botcheck: contactForm.botcheck.checked
+      })
+    });
+
+    const result = await response.json();
+    if (response.ok && result.success) {
+      formFeedback.textContent = `Thanks, ${name}! Your brief was sent — I’ll reply to ${email} within 24 hours.`;
+      contactForm.reset();
+    } else {
+      formFeedback.textContent = result.message || 'Could not send message right now. Please email tallapallisatyam@gmail.com directly.';
+      formFeedback.classList.add('error');
+    }
+  } catch (err) {
+    formFeedback.textContent = 'Network error — please try again or email tallapallisatyam@gmail.com directly.';
+    formFeedback.classList.add('error');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send Brief';
+  }
 });
 
 const yearEl = document.getElementById('year');
