@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="cyan">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Center &amp; Ticket Dashboard — Satyam Tallapalli</title>
+  <meta name="description" content="Create and track support tickets for websites, mobile apps, and video editing projects by Satyam Tallapalli." />
+  <meta name="theme-color" content="#06070b" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314f1d9'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%2306070b'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='url(%23g)'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="support.css" />
+</head>
+<body class="support-page">
+  <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true">
+    <span class="cursor-label" id="cursorLabel"></span>
+  </div>
+
+  <!-- Header matching index.html -->
+  <header class="site-header" id="top">
+    <div class="header-pill">
+      <a href="index.html" class="brand" aria-label="Satyam Tallapalli home">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span>SATYAM<span class="accent-text">.</span></span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary">
+        <a href="index.html#work">Work</a>
+        <a href="index.html#video">Video Editing</a>
+        <a href="index.html#capabilities">Craft</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="support.html" class="nav-active">Support</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="index.html#contact" class="btn btn-glow btn-sm nav-cta" data-cursor="TALK">Start Project</a>
+        <button class="icon-btn mobile-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg class="icon-menu" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="8" x2="20" y2="8"></line>
+            <line x1="4" y1="16" x2="20" y2="16"></line>
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu" hidden>
+      <nav aria-label="Mobile navigation">
+        <a href="index.html#work">Selected Work</a>
+        <a href="index.html#video">Video Editing</a>
+        <a href="index.html#capabilities">Craft &amp; Disciplines</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="support.html">Support &amp; Tickets</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="support-main">
+    <div class="container">
+      <!-- Intro -->
+      <section class="support-hero">
+        <p class="eyebrow">// SUPPORT CENTER</p>
+        <h1>Ticket <span class="serif-italic gradient-shimmer">dashboard</span> &amp; admin console</h1>
+        <p class="support-sub">
+          Submit a support request for your website, mobile app, or video editing project. Every ticket is delivered immediately to <strong>tallapallisatyam@gmail.com</strong> and assigned a unique tracking ID.
+        </p>
+
+        <!-- Primary Mode Switcher -->
+        <div class="support-tabs" role="tablist" aria-label="Support center views">
+          <button type="button" class="support-tab is-active" data-tab="create" role="tab" aria-selected="true" data-cursor="NEW">
+            + Create Ticket
+          </button>
+          <button type="button" class="support-tab" data-tab="track" role="tab" aria-selected="false" data-cursor="TRACK">
+            Track My Ticket
+          </button>
+          <button type="button" class="support-tab" data-tab="admin" role="tab" aria-selected="false" data-cursor="ADMIN">
+            Admin Panel
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 1 — CREATE SUPPORT TICKET
+           ===================================================== -->
+      <section class="tab-panel is-active" id="panel-create" role="tabpanel">
+        <div class="create-grid">
+          <form class="ticket-form glass-panel" id="ticketForm" novalidate>
+            <input type="hidden" name="access_key" value="12ee7d2d-9822-4589-9dc8-db4386dda847" />
+            <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="tName" class="mono">Full Name</label>
+                <input id="tName" name="name" type="text" placeholder="Your name" required autocomplete="name" />
+              </div>
+              <div class="field">
+                <label for="tEmail" class="mono">Email Address</label>
+                <input id="tEmail" name="email" type="email" placeholder="you@company.com" required autocomplete="email" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="tCategory" class="mono">Category</label>
+                <select id="tCategory" name="category">
+                  <option value="Website Support">Website Support</option>
+                  <option value="Mobile App Issue">Mobile App Issue</option>
+                  <option value="YouTube / Video Editing">YouTube / Video Editing</option>
+                  <option value="Short Video Revision">Short Video Revision</option>
+                  <option value="Feature Request">Feature Request</option>
+                  <option value="Billing &amp; Delivery">Billing &amp; Delivery</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tPriority" class="mono">Priority</label>
+                <select id="tPriority" name="priority">
+                  <option value="Low">Low</option>
+                  <option value="Normal" selected>Normal</option>
+                  <option value="High">High</option>
+                  <option value="Urgent">Urgent</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="tSubject" class="mono">Ticket Subject</label>
+              <input id="tSubject" name="subject" type="text" placeholder="e.g., Update checkout banner on mobile / Fix audio sync at 04:12" required />
+            </div>
+
+            <div class="field">
+              <label for="tLink" class="mono">Reference URL (Optional)</label>
+              <input id="tLink" name="refUrl" type="url" placeholder="https://..." />
+            </div>
+
+            <div class="field">
+              <label for="tDesc" class="mono">Issue / Request Details</label>
+              <textarea id="tDesc" name="description" rows="5" placeholder="Describe what happened, steps to reproduce, timestamps, or desired updates..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-glow btn-full" id="ticketSubmitBtn" data-cursor="SEND">
+              Submit Support Ticket
+            </button>
+
+            <p class="form-feedback" id="ticketFeedback" role="status" aria-live="polite"></p>
+          </form>
+
+          <!-- Side Info Card -->
+          <aside class="support-side">
+            <div class="glass-panel side-card">
+              <p class="eyebrow">// RESPONSE SLA</p>
+              <ul class="sla-list">
+                <li>
+                  <span class="prio-pill prio-urgent">URGENT</span>
+                  <span>Within 4 hours</span>
+                </li>
+                <li>
+                  <span class="prio-pill prio-high">HIGH</span>
+                  <span>Within 12 hours</span>
+                </li>
+                <li>
+                  <span class="prio-pill prio-normal">NORMAL</span>
+                  <span>Within 24 hours</span>
+                </li>
+                <li>
+                  <span class="prio-pill prio-low">LOW</span>
+                  <span>Within 48 hours</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="glass-panel side-card" id="ticketReceipt" hidden>
+              <p class="eyebrow">// TICKET CREATED</p>
+              <div class="receipt-id mono" id="receiptId">ST-2027-0000</div>
+              <p class="receipt-text">Save this Ticket ID to track updates. A copy has also been sent straight to Satyam’s inbox.</p>
+              <div class="receipt-actions">
+                <button type="button" class="btn btn-glow btn-sm" id="copyTicketIdBtn">Copy ID</button>
+                <button type="button" class="btn btn-glass btn-sm" id="jumpTrackBtn">View in Tracker</button>
+              </div>
+            </div>
+
+            <div class="glass-panel side-card">
+              <p class="eyebrow">// DIRECT EMAIL</p>
+              <p class="receipt-text">Need to send large raw videos or screen recordings? Email Drive links directly:</p>
+              <a href="mailto:tallapallisatyam@gmail.com" class="mono direct-mail">tallapallisatyam@gmail.com ↗</a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 2 — CLIENT TICKET TRACKER
+           ===================================================== -->
+      <section class="tab-panel" id="panel-track" role="tabpanel" hidden>
+        <div class="glass-panel tracker-bar">
+          <div class="field tracker-input">
+            <label for="trackQuery" class="mono">Search by Ticket ID or Email</label>
+            <input id="trackQuery" type="search" placeholder="e.g., ST-2027-1042 or you@company.com" />
+          </div>
+          <button type="button" class="btn btn-glow" id="trackSearchBtn" data-cursor="FIND">Search</button>
+          <button type="button" class="btn btn-glass" id="trackResetBtn">Show All</button>
+        </div>
+
+        <p class="storage-note mono">
+          Showing tickets saved in this browser. For real-time cross-device syncing across clients, connect Firebase Firestore or Supabase.
+        </p>
+
+        <div class="ticket-cards" id="trackResults"></div>
+      </section>
+
+      <!-- =====================================================
+           TAB 3 — ADMIN PANEL
+           ===================================================== -->
+      <section class="tab-panel" id="panel-admin" role="tabpanel" hidden>
+        <!-- Honest Architecture Notice -->
+        <div class="arch-banner glass-panel">
+          <div>
+            <strong class="mono">⚠ STATIC HOSTING NOTICE (GITHUB PAGES)</strong>
+            <p>
+              This Admin Panel runs locally in your browser (<code>localStorage</code>) with JSON/CSV backup &amp; import. Because GitHub Pages has no server database or real login check, <strong>client tickets from other devices arrive in your Gmail (<code>tallapallisatyam@gmail.com</code>) via Web3Forms</strong>. Ask me anytime to connect <strong>Firebase Firestore + Auth</strong> or <strong>Supabase</strong> for live multi-device sync and real password protection.
+            </p>
+          </div>
+        </div>
+
+        <!-- KPI Summary -->
+        <div class="kpi-grid">
+          <div class="kpi-card glass-panel">
+            <span class="mono">Total Tickets</span>
+            <strong id="kpiTotal">0</strong>
+          </div>
+          <div class="kpi-card glass-panel">
+            <span class="mono">Open</span>
+            <strong id="kpiOpen" class="kpi-cyan">0</strong>
+          </div>
+          <div class="kpi-card glass-panel">
+            <span class="mono">In Progress</span>
+            <strong id="kpiProgress" class="kpi-violet">0</strong>
+          </div>
+          <div class="kpi-card glass-panel">
+            <span class="mono">Resolved</span>
+            <strong id="kpiResolved" class="kpi-green">0</strong>
+          </div>
+        </div>
+
+        <!-- Admin Toolbar -->
+        <div class="admin-toolbar glass-panel">
+          <input id="adminSearch" type="search" placeholder="Search ID, client, subject..." aria-label="Search tickets" />
+          <select id="adminStatusFilter" aria-label="Filter by status">
+            <option value="all">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Waiting on Client">Waiting on Client</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
+          </select>
+          <select id="adminPriorityFilter" aria-label="Filter by priority">
+            <option value="all">All Priorities</option>
+            <option value="Urgent">Urgent</option>
+            <option value="High">High</option>
+            <option value="Normal">Normal</option>
+            <option value="Low">Low</option>
+          </select>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-glass btn-sm" id="exportCsvBtn">Export CSV</button>
+            <button type="button" class="btn btn-glass btn-sm" id="exportJsonBtn">Backup JSON</button>
+            <label class="btn btn-glass btn-sm import-label">
+              Import JSON
+              <input type="file" id="importJsonInput" accept="application/json" hidden />
+            </label>
+            <button type="button" class="btn btn-glass btn-sm btn-danger" id="clearDemoBtn">Clear Demo Data</button>
+          </div>
+        </div>
+
+        <!-- Admin Tickets List -->
+        <div class="admin-list" id="adminTicketList"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner mono">
+      <span>© <span id="year">2027</span> SATYAM TALLAPALLI · SUPPORT CENTER</span>
+      <a href="index.html" class="back-top" data-cursor="HOME">← BACK TO PORTFOLIO</a>
+    </div>
+  </footer>
+
+  <!-- Admin Reply / Detail Modal -->
+  <div class="modal-backdrop" id="adminModal" hidden>
+    <div class="modal-dialog glass-panel admin-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" tabindex="-1">
+      <button type="button" class="icon-btn modal-close" id="adminModalClose" aria-label="Close ticket">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="modal-pad" id="adminModalContent"></div>
+    </div>
+  </div>
+
+  <script src="support.js"></script>
+</body>
+</html>
